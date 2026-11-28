@@ -1,5 +1,6 @@
 package com.awd.candidat.service;
 
+import com.awd.candidat.client.JobClient;
 import com.awd.candidat.dto.CandidateRequest;
 import com.awd.candidat.dto.CandidateResponse;
 import com.awd.candidat.dto.JobDTO;
@@ -9,8 +10,6 @@ import com.awd.candidat.exception.ConflictException;
 import com.awd.candidat.exception.ResourceNotFoundException;
 import com.awd.candidat.mapper.CandidatMapper;
 import com.awd.candidat.repository.CandidateRepository;
-import com.awd.candidat.repository.JobClient;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,10 +21,14 @@ public class CandidateService {
 
     private final CandidateRepository candidateRepository;
     private final AddressService addressService;
+    private final JobClient jobServiceClient;
 
-    public CandidateService(CandidateRepository candidateRepository, AddressService addressService) {
+    public CandidateService(CandidateRepository candidateRepository,
+                            AddressService addressService,
+                            JobClient jobServiceClient) {
         this.candidateRepository = candidateRepository;
         this.addressService = addressService;
+        this.jobServiceClient = jobServiceClient;
     }
 
     @Transactional(readOnly = true)
@@ -95,13 +98,27 @@ public class CandidateService {
                 .orElseThrow(() -> new ResourceNotFoundException("Candidate", id));
     }
 
-    @Autowired
-    private JobClient jobServiceClient;
+    // ---------- Communication avec le service Job (OpenFeign) ----------
+
     public List<JobDTO> getJobs() {
         return jobServiceClient.findAll();
     }
+
     public JobDTO getJobById(Long id) {
         return jobServiceClient.findById(id);
     }
 
+    @Transactional(readOnly = true)
+    public List<JobDTO> getFavoriteJobs(Long candidateId) {
+        Candidate candidate = getCandidate(candidateId);
+        return candidate.getFavoriteJobs().stream()
+                .map(jobServiceClient::findById)
+                .toList();
+    }
+
+    public void saveFavoriteJob(Long candidateId, Long jobId) {
+        Candidate candidate = getCandidate(candidateId);
+        candidate.getFavoriteJobs().add(jobId);
+        candidateRepository.save(candidate);
+    }
 }
