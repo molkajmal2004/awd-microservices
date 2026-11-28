@@ -1,0 +1,33 @@
+{
+  "info": {
+    "_postman_id": "dd770b68-7da5-4793-b741-9a10f619203f",
+    "name": "Atelier API Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58399846",
+    "_collection_link": "https://go.postman.co/collection/58399846-dd770b68-7da5-4793-b741-9a10f619203f?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Candidats via Gateway",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Jobs via Gateway",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    }
+  ]
+}
